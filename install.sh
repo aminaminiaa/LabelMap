@@ -6,15 +6,20 @@ EXT_DIR="$HOME/.local/Sinox API/nemo-python/extensions"
 
 echo "=== LabelMap Installer ==="
 
-# Check if nemo-python is installed
-if ! dpkg -s nemo-python >/dev/null 2>&1; then
-    echo "Package 'nemo-python' is required so Nemo can load Python extensions."
-    read -r -p "Install 'nemo-python' now using apt? [Y/n] " reply
+# Check if python3-nemo or nemo-python is installed
+if ! dpkg -s python3-nemo >/dev/null 2>&1 && ! dpkg -s nemo-python >/dev/null 2>&1; then
+    echo "Package 'python3-nemo' (or 'nemo-python') is required so Nemo can load Python extensions."
+    read -r -p "Install it now using apt? [Y/n] " reply
     reply="${reply:-Y}"
     if [[ "$reply" =~ ^[Yy]$ ]]; then
-        sudo apt update && sudo apt install -y nemo-python
+        sudo apt update
+        if apt-cache show python3-nemo >/dev/null 2>&1; then
+            sudo apt install -y python3-nemo
+        else
+            sudo apt install -y nemo-python
+        fi
     else
-        echo "Installation cancelled. Please install 'nemo-python' and try again."
+        echo "Installation cancelled. Please install 'python3-nemo' and try again."
         exit 1
     fi
 fi

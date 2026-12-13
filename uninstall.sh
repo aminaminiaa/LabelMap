@@ -1,27 +1,29 @@
 #!/usr/bin/env bash
 set -e
 
-EXT_DIR="$HOME/.local/Sinox API/nemo-python/extensions"
-DB_FILE="$EXT_DIR/labelmap_app/labelmap.db"
+EXT_DIR="$HOME/.local/share/nemo-python/extensions"
+APP_DIR="$EXT_DIR/LabelMap"
+DB_FILE="$APP_DIR/labelmap.db"
 
-echo "=== LabelMap Uninstaller ==="
-
-if [ -f "$DB_FILE" ]; then
-    read -r -p "Do you want to back up your database to ~/labelmap_backup.db before removing? [Y/n] " reply
-    reply="${reply:-Y}"
-    if [[ "$reply" =~ ^[Yy]$ ]]; then
-        cp "$DB_FILE" "$HOME/labelmap_backup.db"
-        echo "Database backed up to: $HOME/labelmap_backup.db"
-    fi
-fi
+echo "=== Uninstalling LabelMap from Nemo ==="
 
 rm -f "$EXT_DIR/labelmap.py"
-rm -rf "$EXT_DIR/labelmap_app"
+rm -f "$APP_DIR/database.py" "$APP_DIR/ui.py" "$APP_DIR/__init__.py"
+rm -rf "$APP_DIR/__pycache__"
 
-echo "Removed LabelMap from: $EXT_DIR"
+if [ -f "$DB_FILE" ]; then
+    read -r -p "Do you also want to delete your saved labels database ($DB_FILE)? [y/N]: " reply
+    if [[ "$reply" =~ ^[Yy]$ ]]; then
+        rm -rf "$APP_DIR"
+        echo "Database and LabelMap folder removed."
+    else
+        echo "Database kept safely at: $DB_FILE"
+    fi
+else
+    rm -rf "$APP_DIR"
+fi
 
-# Restart Nemo
 echo "Restarting Nemo..."
-nemo -q >/dev/null 2>&1 || true
+nemo -q || true
 
-echo "LabelMap has been uninstalled."
+echo "=== LabelMap uninstalled successfully. ==="

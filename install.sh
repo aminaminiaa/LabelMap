@@ -2,40 +2,45 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-EXT_DIR="$HOME/.local/Sinox API/nemo-python/extensions"
+EXT_DIR="$HOME/.local/share/nemo-python/extensions"
+APP_DIR="$EXT_DIR/LabelMap"
 
-echo "=== LabelMap Installer ==="
+echo "=== Installing LabelMap for Nemo ==="
 
-# Check if python3-nemo or nemo-python is installed
-if ! dpkg -s python3-nemo >/dev/null 2>&1 && ! dpkg -s nemo-python >/dev/null 2>&1; then
-    echo "Package 'python3-nemo' (or 'nemo-python') is required so Nemo can load Python extensions."
-    read -r -p "Install it now using apt? [Y/n] " reply
-    reply="${reply:-Y}"
+if ! command -v python3 >/dev/null 2>&1; then
+    echo "Error: python3 is not installed."
+    exit 1
+fi
+
+if ! dpkg -s python-nemo >/dev/null 2>&1; then
+    echo "The 'python3-nemo' package is required for Nemo to load Python extensions."
+    read -r -p "Install python3-nemo now using apt? [Y/n]: " reply
+    reply=${reply:-Y}
     if [[ "$reply" =~ ^[Yy]$ ]]; then
-        sudo apt update
-        if apt-cache show python3-nemo >/dev/null 2>&1; then
-            sudo apt install -y python3-nemo
-        else
-            sudo apt install -y nemo-python
-        fi
+        sudo apt-get update
+        sudo apt-get install -y python-nemo
     else
-        echo "Installation cancelled. Please install 'python3-nemo' and try again."
+        echo "Installation cancelled. Please install 'python3-nemo' and run install.sh again."
         exit 1
     fi
 fi
 
-mkdir -p "$EXT_DIR"
+mkdir -p "$APP_DIR"
 
-# Copy extension files
-cp "$SCRIPT_DIR/labelmap.py" "$EXT_DIR/labelmap.py"
-rm -rf "$EXT_DIR/labelmap_app"
-cp -r "$SCRIPT_DIR/labelmap_app" "$EXT_DIR/labelmap_app"
+cp "$SCRIPT_DIR/src/labelmap.py" "$EXT_DIR/labelmap.py"
+cp "$SCRIPT_DIR/src/database.py" "$APP_DIR/database.py"
+cp "$SCRIPT_DIR/src/ui.py" "$APP_DIR/ui.py"
+touch "$APP_DIR/__init__.py"
 
-echo "Installed LabelMap to: $EXT_DIR"
+echo "Files installed to:"
+echo "  Entry point : $EXT_DIR/labelmap.py"
+echo "  App folder  : $APP_DIR"
+echo "  Database    : $APP_DIR/labelmap.db (created automatically when Nemo starts)"
 
-# Restart Nemo so the extension loads immediately
 echo "Restarting Nemo..."
-nemo -q >/dev/null 2>&1 || true
+nemo -q || true
 
-echo "Done! Open Nemo to start using LabelMap."
-echo "Database path (auto-created on launch): $EXT_DIR/labelmap_app/labelmap.db"
+echo "=== LabelMap installed successfully! ==="
+echo "Open Nemo to start using LabelMap:"
+echo "  - Add label    : Ctrl + Shift + A, then press A-Z or 0-9"
+echo "  - Remove label : Ctrl + Shift + Q, then press A-Z or 0-9"

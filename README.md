@@ -1,21 +1,12 @@
 # LabelMap
 
-A lightweight labeling extension for the Nemo file manager (Linux Mint).
+A lightweight Nemo file manager extension to tag files and folders across your hard drives with single-key labels (`A-Z`, `0-9`), stored in a local SQLite database with one dedicated table per label.
 
-## Install
-    cd LabelMap
-    chmod +x install.sh uninstall.sh
-    ./install.sh
+## Shortcuts
+- **Add Label:** `Ctrl + Shift + A`, then press any letter (`A-Z`) or number (`0-9`)
+- **Remove Label:** `Ctrl + Shift + Q`, then press the label key to remove
 
-## Usage
-- Select files/folders -> `Ctrl+Shift+A` -> press a letter/digit -> label added
-- Select files/folders -> `Ctrl+Shift+Q` -> press a letter/digit -> label removed
-- Also available from the right-click menu: **LabelMap**
-
-## Database
-SQLite file: `~/.local/Sinox API/nemo-python/extensions/LabelMap/labelmap.db`
-- Table `labels`: list of all labels
-- Table `label_<X>`: all paths having label X
-
-## Uninstall
-    ./uninstall.sh
+## Installation
+```bash
+chmod +x install.sh uninstall.sh
+./install.sh
